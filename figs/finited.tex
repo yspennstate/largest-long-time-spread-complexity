@@ -1,0 +1,10 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.80\textwidth,height=0.45\textwidth,xlabel={$n$},ylabel={$P_n$},ymin=0,legend pos=north west]
+\addplot[mark=*,thick] coordinates{(0,0.178571)(1,1.11955e-06)(2,9.24126e-05)(3,0.00762818)(4,0.0339809)(5,0.00194845)(6,0.0237417)(7,0.0571944)(8,0.118895)(9,0.156376)(10,0.193282)(11,0.228289)};
+\addplot[mark=o,thick,dashed] coordinates{(0,0.178571)(1,2.35714e-07)(2,2.35714e-07)(3,2.35714e-07)(4,2.35714e-07)(5,2.35714e-07)(6,0.0410052)(7,0.0804232)(8,0.118831)(9,0.156566)(10,0.193834)(11,0.230769)};
+\legend{{finite ratio},{limit}}
+\end{axis}
+\end{tikzpicture}
+\caption{Profile at $\eta=0.1$ compared with its limit, $N=12$.}\label{fig:finited}
+\end{figure}

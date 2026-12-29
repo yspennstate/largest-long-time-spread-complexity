@@ -1,0 +1,25 @@
+resonance e = 0.6786289402, site-0 weight w = 0.2662, gap edge 0.70
+M=3 m=(1,2) N=41 untuned shifts +2.6e-03 +2.9e-03 +5.0e-03
+   |t1| 7.250e-04 |t2| 7.018e-04  predicted splitting 1.0090e-03, found 1.3909e-03 1.9800e-03
+   site-0 weights/w predicted 0.2581 0.4838 0.2581  found 0.5716 0.5004 0.0079
+   cluster sum of weight*position/(w*L) predicted 1.0073 found 0.6031
+M=3 m=(1,2) N=41 tuned   shifts +1.1e-16 +1.1e-16 -1.1e-16
+   |t1| 7.053e-04 |t2| 6.593e-04  predicted splitting 9.6551e-04, found 9.5731e-04 9.8038e-04
+   site-0 weights/w predicted 0.2668 0.4663 0.2668  found 0.2858 0.5027 0.2891
+   cluster sum of weight*position/(w*L) predicted 1.0134 found 1.0560
+M=4 m=(1,2) N=49 untuned shifts +1.3e-03 +1.4e-03 +2.4e-03
+   |t1| 3.292e-04 |t2| 3.260e-04  predicted splitting 4.6334e-04, found 6.2924e-04 9.1063e-04
+   site-0 weights/w predicted 0.2524 0.4951 0.2524  found 0.5326 0.5144 0.0075
+   cluster sum of weight*position/(w*L) predicted 1.0024 found 0.5933
+M=4 m=(1,2) N=49 tuned   shifts +1.1e-16 +1.1e-16 -1.1e-16
+   |t1| 3.210e-04 |t2| 3.107e-04  predicted splitting 4.4673e-04, found 4.4279e-04 4.5174e-04
+   site-0 weights/w predicted 0.2581 0.4838 0.2581  found 0.2704 0.5100 0.2738
+   cluster sum of weight*position/(w*L) predicted 1.0073 found 1.0329
+M=5 m=(1,2) N=57 untuned shifts +6.6e-04 +7.0e-04 +1.2e-03
+   |t1| 1.605e-04 |t2| 1.602e-04  predicted splitting 2.2678e-04, found 3.0676e-04 4.4459e-04
+   site-0 weights/w predicted 0.2505 0.4989 0.2505  found 0.5111 0.5176 0.0072
+   cluster sum of weight*position/(w*L) predicted 1.0005 found 0.5839
+M=5 m=(1,2) N=57 tuned   shifts +1.1e-16 +1.1e-16 -1.1e-16
+   |t1| 1.574e-04 |t2| 1.548e-04  predicted splitting 2.2072e-04, found 2.1917e-04 2.2246e-04
+   site-0 weights/w predicted 0.2541 0.4917 0.2541  found 0.2620 0.5095 0.2647
+   cluster sum of weight*position/(w*L) predicted 1.0039 found 1.0155

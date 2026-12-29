@@ -1,0 +1,5 @@
+CPU seconds, one thread, best of three
+  N =   500  order N^2:   0.12  order N^3:    0.19
+  N =  1000  order N^2:   0.41  order N^3:    2.44
+  N =  2000  order N^2:   0.77  order N^3:   17.17
+  N =  4000  order N^2:   2.91

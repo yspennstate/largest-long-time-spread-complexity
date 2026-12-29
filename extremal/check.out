@@ -1,0 +1,8 @@
+cluster construction
+N=12  k=4   Kbar=7.50000000  (1-1/k)(N-k/2)=7.50000000  Kbar/N=0.625  deficit N-1-Kbar=3.5000 >= bound 2.9286
+N=20  k=6   Kbar=14.16666667  (1-1/k)(N-k/2)=14.16666667  Kbar/N=0.708  deficit N-1-Kbar=4.8333 >= bound 4.2500
+N=32  k=8   Kbar=24.50000000  (1-1/k)(N-k/2)=24.50000000  Kbar/N=0.766  deficit N-1-Kbar=6.5000 >= bound 5.7826
+N=50  k=10  Kbar=40.50000000  (1-1/k)(N-k/2)=40.50000000  Kbar/N=0.810  deficit N-1-Kbar=8.5000 >= bound 7.6711
+random levels and weights against the upper bound
+300 cases, no violation, smallest slack 0.2341
+bound on the deficit over sqrt(N): N=100 1.1558, N=10000 1.3151, N=1000 1.2759

@@ -1,0 +1,11 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.80\textwidth,height=0.45\textwidth,xmode=log,xlabel={$\eta$},ylabel={$\bar K/N$},x dir=reverse,legend pos=south east]
+\addplot[mark=*,thick] coordinates{(0.8,0.306316)(0.65,0.36186)(0.5,0.434979)(0.4,0.471835)(0.3,0.507137)(0.2,0.524909)(0.14,0.532975)(0.1,0.541444)(0.05,0.549264)(0.02,0.552567)(0.01,0.553343)};
+\addplot[mark=square*,thick] coordinates{(0.8,0.314205)(0.65,0.426787)(0.5,0.52311)(0.4,0.567132)(0.3,0.593262)(0.2,0.613165)(0.14,0.619861)(0.1,0.626174)(0.05,0.631163)(0.02,0.63345)(0.01,0.633788)};
+\addplot[mark=triangle*,thick] coordinates{(0.8,0.36294)(0.65,0.50787)(0.5,0.598857)(0.4,0.634456)(0.3,0.654842)(0.2,0.668577)(0.14,0.672683)(0.1,0.676424)(0.05,0.679567)(0.02,0.681027)(0.01,0.681231)};
+\legend{{$N=8$},{$N=12$},{$N=16$}}
+\end{axis}
+\end{tikzpicture}
+\caption{$\bar K/N$ against the spacing ratio $\eta$.}\label{fig:eta}
+\end{figure}

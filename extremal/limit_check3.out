@@ -1,0 +1,11 @@
+R = [0.45, 0.3, 0.3, 0.3]  resonances ['0.350518', '0.582549']  site-0 weights ['0.1793', '0.2332']
+wall 1 cells (0, 0, 4)  wall 2 cells (1, 3, 1)  log ratio error per energy [0.046 0.06 ]
+M=3 N=61 tuned   largest tuning 1.1e-03
+   e=0.3505 weights/w predicted 0.431 0.139 0.431 found 0.430 0.139 0.431 | weight*position predicted 0.789 found 0.780
+   e=0.5825 weights/w predicted 0.432 0.135 0.432 found 0.432 0.135 0.433 | weight*position predicted 0.784 found 0.766
+M=4 N=69 tuned   largest tuning 1.4e-04
+   e=0.3505 weights/w predicted 0.431 0.139 0.431 found 0.431 0.139 0.431 | weight*position predicted 0.789 found 0.780
+   e=0.5825 weights/w predicted 0.433 0.135 0.433 found 0.433 0.135 0.433 | weight*position predicted 0.782 found 0.767
+M=5 N=77 tuned   largest tuning 2.0e-05
+   e=0.3505 weights/w predicted 0.431 0.139 0.431 found 0.431 0.139 0.431 | weight*position predicted 0.789 found 0.781
+   e=0.5825 weights/w predicted 0.433 0.134 0.433 found 0.433 0.134 0.433 | weight*position predicted 0.782 found 0.768

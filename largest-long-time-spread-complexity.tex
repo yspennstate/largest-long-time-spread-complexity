@@ -1,0 +1,772 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor,float,longtable}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16,every axis/.append style={label style={font=\small},tick label style={font=\footnotesize},legend style={font=\footnotesize}}}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\hypersetup{pdftitle={How large can the long-time spread complexity be?},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Kbar}{\overline K}
+
+\title{\bfseries How large can the long-time spread complexity be?}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A quantum state which starts at one end of its Krylov chain has a mean position, the spread complexity, whose
+long-time average is often found near half the dimension $N$ of the chain or below. We show that over all
+Hamiltonians with $N$ levels and all states the largest value of this average is
+$N-\tfrac43\sqrt N+O(1)$. The upper bound holds for the mean position in every orthonormal basis which begins
+with the state. It is reached by the Krylov basis of a geometrically spaced spectrum, with the weight of the state
+spread linearly over about $2\sqrt N$ levels. In the language of quantum walks, a walker released at the end of a
+weighted path can on average be found almost at the other end. The same value is approached without any
+weights: on rooted trees in which all vertices of a generation have the same number of children. If instead the
+couplings of the chain are confined to $[r,1]$ with $r<1$ and there are no on-site energies, the largest average is
+still $(1-o(1))N$, although it equals $(N-1)/2$ when all couplings are equal.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+\phantomsection\label{nt:H}Let $H$ be a Hamiltonian and $\psi$ a unit vector. Lanczos iteration from $\psi$ produces an orthonormal basis
+\phantomsection\label{nt:K}$K_0=\psi,K_1,\dots,K_{N-1}$ of the space which the orbit $e^{-itH}\psi$ explores, and in this basis $H$ is a
+tridiagonal matrix: the dynamics is that of a particle on a chain of $N$ sites which starts at site $0$. The mean
+position of the particle,
+\[
+K(t)=\sum_{n<N}n\,|\langle K_n|e^{-itH}\psi\rangle|^2 ,
+\]
+is the spread complexity of Balasubramanian, Caputa, Magan and Wu \cite{BCMW}, who showed that this basis makes
+the spread smallest at early times; it is the form for states of the operator complexity of Parker, Cao,
+Avdoshkin, Scaffidi and Altman \cite{PCASA}. Its long-time average $\Kbar$\phantomsection\label{nt:Kbar} has
+been studied as a probe of chaos; Rabinovici, S\'anchez-Garrido, Shir and Sonner \cite{RSSSloc} found it lower for
+integrable spin chains than for chaotic ones, and Nandy, Matsoukas-Roubeas, Mart\'inez-Azcona, Dymarsky and del
+Campo \cite{NMMDd} and Jeong and Pedraza \cite{JP} review the subject.
+
+For two simple families $\Kbar$ is near half of $N$ or below it. If the state has the same weight on every level,
+then $\Kbar=(N-1)/2$ whatever the levels are (\cref{prop:flat}). For random states of random matrices it is a
+smaller fraction of $N$ (about a third for real matrices, \cref{fig:profilerandom}). One may then ask how large it can be at all. Jeevanesan \cite{Jee} studied this for
+continuous-time quantum walks: a greedy search over unweighted graphs with up to $30$ vertices found maximal
+averages which follow the fitted rule $0.66\,N-1.31$ in the dimension $N$
+of the space. The theorem below is about all Hamiltonians, a much larger class; but \cref{thm:trees} shows that
+adjacency matrices of trees already reach the same value. Nor are widely different couplings needed to get the
+particle almost to the far end in proportion: by \cref{thm:limit} it is enough that they may differ, by however little.
+
+\begin{theorem}\label{thm:main}
+Let $N$ be large. Over all Hamiltonians with $N$ distinct levels and all states which overlap each of them,
+\[
+\sup \Kbar=N-\tfrac43\sqrt N+O(1).
+\]
+\end{theorem}
+
+As an example take three levels $-E$, $0$, $E$ with weights $\frac a2$, $1-a$, $\frac a2$, where $0<a<1$. The chain
+has three sites, and the probabilities that the particle at a long time is at sites $0$, $1$, $2$ are
+$\frac{a^2}2+(1-a)^2$, $\frac a2$ and $\frac32a(1-a)$. Hence $\Kbar=\frac72a-3a^2$, whatever $E$ is. At
+$a=\frac7{12}$ this is $\frac{49}{48}$: already with three levels the particle is on average beyond the middle of
+the chain. For large $N$ it can spend most of its time almost at the far end. The state which does this has a simple shape
+(\cref{fig:profile,fig:weights,fig:spectrum}): the levels are very unequally spaced, most of them carry almost no
+weight, and about $2\sqrt N$ of them carry weights which grow linearly. The shortfall $\tfrac43\sqrt N$ is the price
+of a balance. The state returns to site $0$ with probability $\sum_jw_j^2$, the inverse participation ratio, which
+costs $N$ times that; making the ratio small needs many occupied levels, and these cannot all sit at the very end.
+\cref{fig:boundMa,fig:boundMb,fig:ordered} show this balance.
+
+We have not found the bound of \cref{thm:main}, or the statements for trees and for bounded couplings, in the
+literature. \cref{sec:setting} fixes the notation, \cref{sec:upper} proves the upper bound, \cref{sec:geometric}
+shows that geometric spectra reach it, \cref{sec:trees} treats trees, \cref{sec:bounded,sec:limit} bounded couplings,
+and \cref{sec:finite} finite spacing ratios and finite times.
+
+For comparison, \cref{fig:profilerandom} shows the sites of a random state, \cref{fig:cumulative} the
+distribution functions, and \cref{fig:fraction} the ratio $\Kbar/N$.
+
+\input{figs/profile}
+\input{figs/profilerandom}
+\input{figs/cumulative}
+\input{figs/fraction}
+
+The average over long times of the transition probabilities of a continuous-time quantum walk is the average mixing
+matrix of Godsil \cite{Godsil}. The chain above is a walk on a weighted path, and the long-time probabilities
+$P_n$\phantomsection\label{nt:Pn} of its sites form one row of that matrix (\cref{fig:mixing}). \cref{thm:main}
+says that a weighted path with potentials on $N$ vertices can have, in the row of an end vertex, a mean distance
+$N-\tfrac43\sqrt N+O(1)$, and no more.
+
+\section{Setting}\label{sec:setting}
+
+Let $E_1,\dots,E_N$ be the distinct levels and
+$\psi=\sum_j\sqrt{w_j}\,|E_j\rangle$\phantomsection\label{nt:w} with $w_j>0$ and $\sum_jw_j=1$. The Krylov vector
+$K_n$ has the components $\langle E_j|K_n\rangle=\sqrt{w_j}\,p_n(E_j)$, where
+$p_n$\phantomsection\label{nt:pn} is the orthonormal polynomial of degree $n$ for the measure $\sum_jw_j\delta_{E_j}$.
+Put $U_{nj}=|\langle E_j|K_n\rangle|^2$\phantomsection\label{nt:U}. The rows and the columns of $U$ sum to one and
+$U_{0j}=w_j$. Since the levels are distinct, the cross terms between levels vanish on average and
+\begin{equation}\label{eq:P}
+P_n=\sum_jw_j\,U_{nj}=\sum_jw_j^2\,p_n(E_j)^2,\qquad\Kbar=\sum_{n<N}nP_n .
+\end{equation}
+
+\begin{proposition}\label{prop:flat}
+If $w_j=1/N$ for all $j$ then $P_n=1/N$ for all $n$ and $\Kbar=(N-1)/2$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:P}, $P_n=\frac1N\sum_jw_j\,p_n(E_j)^2=\frac1N$.
+\end{proof}
+
+\section{The upper bound}\label{sec:upper}
+
+The bound uses nothing about $H$: only that the $K_n$ are orthonormal and that $K_0=\psi$.
+
+\begin{theorem}\label{thm:upper}
+Let $K_n$, $n<N$, be any orthonormal basis whose first vector is $\psi$, and define $U$, $P_n$ and $\Kbar$ as above with
+$P_n=\sum_jw_jU_{nj}$. Then for every integer $M$\phantomsection\label{nt:M} with $0\le M<N-1$,
+\[
+N-1-\Kbar\ \ge\ M-\frac{M(M+1)(2M+1)}{24\,(N-1-M)} .
+\]
+In particular $\Kbar\le N-\tfrac43\sqrt N+O(1)$.
+\end{theorem}
+
+\begin{proof}
+Let $T_m$ be the sum of $P_n$ over the last $m$ sites. Then $T_m=\sum_jw_jt_j$, where $t_j$ is the sum of $U_{nj}$
+over those rows. We have $0\le t_j\le1$ and $\sum_jt_j=m$. Hence $T_m\le W(m)$\phantomsection\label{nt:Wm}, the sum
+of the $m$ largest weights.
+
+Write $N-1-\Kbar=\sum_n(N-1-n)P_n$. The term $n=0$ is $(N-1)P_0$, and $P_0=\sum_jw_j^2$. For $n\ge1$ use
+$N-1-n\ge\min(N-1-n,M)=\#\{1\le m\le M:\ n\le N-1-m\}$. Then
+\[
+\sum_{n\ge1}(N-1-n)P_n\ge\sum_{m=1}^{M}\ \sum_{n=1}^{N-1-m}P_n=\sum_{m=1}^{M}\big(1-P_0-T_m\big).
+\]
+Let $w_{(1)}\ge w_{(2)}\ge\dots$ be the ordered weights, $A=N-1-M$ and $c_j=\min(j-1,M)$. Since
+$\sum_{m=1}^M(1-W(m))=\sum_jc_jw_{(j)}$, we get
+\[
+N-1-\Kbar\ge\sum_j\big(A\,w_{(j)}^2+c_j\,w_{(j)}\big).
+\]
+For every probability vector and every real $\mu$,
+\[
+\sum_j(Aw_j^2+c_jw_j)=\mu+\sum_j\big(Aw_j^2+(c_j-\mu)w_j\big)\ge\mu-\frac1{4A}\sum_j(\mu-c_j)_+^2 .
+\]
+Take $\mu=M$. The terms with $c_j=M$ vanish and the others give $\sum_{r=1}^Mr^2=M(M+1)(2M+1)/6$. For the last
+claim take $M=2\sqrt N+O(1)$: the right side is $M-M^3/(12N)+O(1)=\tfrac43\sqrt N+O(1)$.
+\end{proof}
+
+The proof shows what an extremal state must look like. The minimum over $w$ in the last step is attained by the
+linear profile $w_{(j)}=(M-j+1)/(2A)$ on the first $M$ ranks, up to the normalisation (\cref{fig:ordered}). The
+bound as a function of $M$ is flat near its maximum (\cref{fig:boundMa,fig:boundMb}).
+
+\input{figs/boundMa}
+\input{figs/boundMb}
+\input{figs/ordered}
+
+Over all orthonormal bases, not only Krylov bases, the largest value can be written down for any fixed weights.
+
+\begin{proposition}\label{prop:all}
+Let $\mu_1\ge\mu_2\ge\dots\ge\mu_{N-1}$\phantomsection\label{nt:mu} be the eigenvalues of $\rho=\mathrm{diag}(w)$
+compressed to the orthogonal complement of $\psi$. Over all orthonormal bases whose first
+vector is $\psi$ the largest value of $\Kbar$ is $\sum_{i=1}^{N-1}(N-i)\,\mu_i$.
+\end{proposition}
+
+\begin{proof}
+$P_n=\langle K_n,\rho K_n\rangle$ and $P_0=\sum_jw_j^2$ is fixed. The remaining $K_n$ form an orthonormal basis of
+the complement of $\psi$, and $\sum_{n\ge1}n\langle K_n,\rho K_n\rangle$ is largest when they are the eigenvectors
+of the compression, with larger eigenvalues at larger $n$ (Ky Fan's maximum principle \cite{Fan}).
+\end{proof}
+
+\section{Geometric spectra}\label{sec:geometric}
+
+A Krylov basis is much more special than a general basis, since it is fixed by the $N$ levels once the weights are
+given. It can nevertheless reach the bound.
+
+\begin{lemma}\label{lem:peel}
+Let $E_j=\eta^{\,j-1}$\phantomsection\label{nt:eta} for $j<N$, and let $E_N$ be $0$ or $\eta^{N-1}$. As $\eta\to0$, for $1\le n\le N-1$ the
+vector $K_n$ tends, up to sign, to the unit vector of $\ell^2$ which is zero on the levels before $n$, equals
+$T\sqrt{a}/D$ at level $n$ and $-a\sqrt{w_j}/D$ at the levels $j>n$, where $a=w_n$\phantomsection\label{nt:a},
+$T=\sum_{j>n}w_j$ and $D=\sqrt{aT(T+a)}$. Consequently
+\begin{equation}\label{eq:limit}
+P_n\ \to\ \frac{a\,(T^2+S)}{T\,(T+a)},\qquad S=\sum_{j>n}w_j^2 .
+\end{equation}
+
+\end{lemma}
+
+\begin{proof}
+For $m=1,\dots,N$ the polynomial \phantomsection\label{nt:qm}$q_m(x)=\prod_{i<m}(1-x/E_i)$ has degree $m-1$,
+vanishes at $E_j$ for $j<m$, and tends to $1$ at $E_j$ for every $j\ge m$. So the polynomials of degree at most
+$n$ tend, as functions on the levels, to the space $V_n$ of functions which are
+constant on $\{n+1,\dots,N\}$. Hence $p_n$ tends to the unit vector of $L^2(w)$ in $V_n$ orthogonal to $V_{n-1}$.
+That function is zero before $n$, $T/D$ at $n$ and $-a/D$ after $n$. Now use \eqref{eq:P}.
+\end{proof}
+
+So the Krylov vectors take the levels apart one at a time (\cref{fig:overlaps,fig:kvec}). The order in which this
+happens is at our disposal, since we choose which weight sits at which level, and it matters (\cref{fig:order}).
+
+\input{figs/spectrum}
+\input{figs/weights}
+\input{figs/overlaps}
+\input{figs/kvec}
+\input{figs/mixing}
+\input{figs/order}
+
+\begin{theorem}\label{thm:lower}
+There are geometric spectra and weights with $N-1-\Kbar\le\tfrac43\sqrt N+O(1)$.
+\end{theorem}
+
+\begin{proof}
+Let $L$\phantomsection\label{nt:L} be the integer nearest to $2\sqrt N$, with $N\ge5$, so that $L<N$. Give the first $N-L$ levels
+the total weight $\delta$, spread evenly, and the last $L$ levels the weights
+$(1-\delta)c\,i$, $i=1,\dots,L$, where $c=2/(L(L+1))$. Let $\delta\to0$ after $\eta\to0$.
+Then $P_0=\sum_jw_j^2\to\frac{2(2L+1)}{3L(L+1)}$. For an empty level $S\le T^2$, so \eqref{eq:limit} is at most
+$2a$ and all of these together add $O(N\delta)$ to the shortfall.
+
+Take the occupied level number $i$, with $m=L-i\ge1$ levels after it, at site $n=N-m$; then $a=ci$,
+\[
+T=c\Big(mi+\frac{m(m+1)}2\Big),\qquad S-aT=c^2\Big(\frac{i\,m(m+1)}2+\frac{m(m+1)(2m+1)}6\Big).
+\]
+Since $\frac i2+\frac{m+1}3\le\frac23\big(i+\frac{m+1}2\big)$, $\frac{m+1}m\le2$ and $i+\frac{m+1}2\ge\frac L2$,
+\[
+\frac{S-aT}{T^2}\le\frac{4/3}{\,i+\frac{m+1}2\,}\le\frac8{3L},
+\]
+and \eqref{eq:limit} is at most $a\,(1+\frac8{3L})$. Therefore
+\[
+N-1-\Kbar\le(N-1)\frac{2(2L+1)}{3L(L+1)}+\Big(1+\frac8{3L}\Big)c\sum_{m=1}^{L-1}(m-1)(L-m)+o(1).
+\]
+The sum is $(L-2)(L-1)L/6$, so the second term is at most $L/3+1$, and the first is at most $4N/(3L)$. With
+$L=2\sqrt N+O(1)$ the total is $\tfrac43\sqrt N+O(1)$.
+\end{proof}
+
+\cref{thm:upper,thm:lower} give \cref{thm:main}. \cref{fig:constant} shows the two sides approaching the constant
+$4/3$, and \cref{fig:width,fig:shape} show how the value depends on the number of occupied levels and on the shape
+of their weights.
+
+\input{figs/constant}
+\input{figs/width}
+\input{figs/shape}
+
+\section{Trees}\label{sec:trees}
+
+Take a rooted tree in which every vertex at depth $n-1$ has $k_n$\phantomsection\label{nt:kn} children,
+$n=1,\dots,N-1$, and let a quantum walker start at the root, with the adjacency matrix as Hamiltonian
+(\cref{fig:tree}). The Krylov vector $K_n$ is the uniform superposition of the vertices at depth $n$, the on-site
+energies vanish and $b_n=\sqrt{k_n}$. So $K(t)$ is the mean depth of the walker.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[every node/.style={circle,fill=black,inner sep=1.6pt}]
+\node (r) at (0,0) {};
+\foreach \i in {0,1,2} {\node (a\i) at (1.6,1.5-1.5*\i) {}; \draw (r)--(a\i);
+  \foreach \j in {0,1} {\node (b\i\j) at (3.2,1.85-1.5*\i-0.7*\j) {}; \draw (a\i)--(b\i\j);}}
+\node (c0) at (6,0) {}; \node (c1) at (7.6,0) {}; \node (c2) at (9.2,0) {};
+\draw (c0)--(c1) node[midway,above,fill=none] {$\sqrt3$}; \draw (c1)--(c2) node[midway,above,fill=none] {$\sqrt2$};
+\end{tikzpicture}
+\caption{A tree with $k_1=3$, $k_2=2$, and the chain which the walker started at the root moves on.}\label{fig:tree}
+\end{figure}
+
+\begin{theorem}\label{thm:trees}
+Over all trees of this kind with $N$ generations, the root included, the supremum of the long-time average of the
+mean depth of a walker started at the root is $N-\tfrac43\sqrt N+O(1)$.
+\end{theorem}
+
+The upper bound is \cref{thm:upper}. For the other direction we first find chains with vanishing on-site energies
+which reach it. Let $N=2m$\phantomsection\label{nt:m}, put $x_k=\eta^{\,k-1}$, and give
+each of the two levels $\pm x_k$ the weight $W_k/2$, $k=1,\dots,m$.
+
+\begin{lemma}\label{lem:pairs}
+The on-site energies of this chain vanish. Let $P'_n$ be the limit \eqref{eq:limit} of the chain with $m$ levels
+$y_k=x_k^2$ and weights $W_k$, with $P'_0=\sum_kW_k^2$. As $\eta\to0$, for $0\le n<m$,
+\[
+P_{2n}\to\tfrac12P'_n,\qquad P_{2n+1}\to\tfrac12W_{n+1}.
+\]
+\end{lemma}
+
+\begin{proof}
+The measure is symmetric, so $p_{2n}(x)=r_n(x^2)$ and $p_{2n+1}(x)=x\,s_n(x^2)$\phantomsection\label{nt:rs}, where
+$r_n$ are the orthonormal polynomials for $\sum_kW_k\delta_{y_k}$ and $s_n$ those for $\sum_kW_ky_k\delta_{y_k}$, and
+the on-site energies vanish. By \eqref{eq:P}, $P_n=\frac12\sum_kW_k^2\,p_n(x_k)^2$. For even $n$ this is half the
+profile of the chain with levels $y_k$, and \cref{lem:peel} applies to it. For odd $n$, the numbers
+$U'_{nk}=W_ky_k\,s_n(y_k)^2$ have unit row and column sums and $P_{2n+1}=\frac12\sum_kW_kU'_{nk}$. The polynomial
+$\prod_{i\le n}(1-y/y_i)$ vanishes at the first $n$ levels and tends to $1$ at the later ones, and with the weights
+$W_ky_k$ the level $n+1$ outweighs all the later ones. So in the limit the normalised polynomials are concentrated
+one level each: the vector with components $\sqrt{W_ky_k}\,\prod_{i\le n}(1-y_k/y_i)$, divided by its norm, tends to
+the unit vector at level $n+1$. These vectors are therefore asymptotically orthonormal, and the $n$th of them comes
+from a polynomial of degree $n$, so the Gram--Schmidt procedure changes them by $o(1)$. Hence
+$U'_{nk}\to\delta_{k,n+1}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:trees}]
+Let first $N=2m$. By \cref{lem:pairs},
+\[
+\Kbar\to\sum_{n<m}nP'_n+\sum_{k\le m}(k-\tfrac12)W_k ,\qquad
+N-1-\Kbar\to\Big(m-1-\sum_{n<m}nP'_n\Big)+\sum_{k\le m}(m-k+\tfrac12)W_k .
+\]
+Take the weights of the proof of \cref{thm:lower} with $m$ in place of $N$ and with $L$ the integer nearest to
+$\sqrt N$, which is less than $m$ when $N$ is large. The computation there bounds the first bracket by
+$4m/(3L)+L/3+1+o(1)$. In the second sum the level which carries $(1-\delta)ci$ has $m-k+\frac12=L-i+\frac12$, so the
+sum is at most $L/3+1+O(m\delta)$. The total is $4m/(3L)+2L/3+O(1)=\tfrac43\sqrt N+O(1)$.
+
+This gives couplings $b_n>0$ whose chain has the wanted average. A tridiagonal matrix with positive couplings has
+simple eigenvalues, so $\Kbar$ is a continuous function of the couplings, and it does not change when they are all
+multiplied by $s>0$. Let $k_n$ be the integer nearest to $s^2b_n^2$. Then $\sqrt{k_n}/s\to b_n$ as $s\to\infty$, so the
+averages of the trees tend to that of the chain. For $N=2m+1$ add to the chain with $2m$ sites one more coupling and
+let it tend to zero relative to the others: the chain with $2m$ sites has no eigenvalue $0$, so the average tends to
+that for $2m$ sites, which is $N-\tfrac43\sqrt N+O(1)$.
+\end{proof}
+
+The numbers of children in this construction are very large and very unequal, so the trees have far more than $N$
+vertices.
+
+\section{Bounded couplings}\label{sec:bounded}
+
+The chains of the last two sections have couplings of very different sizes. What can be done when they are
+comparable?
+
+\begin{theorem}\label{thm:bounded}
+Fix $0<r<1$\phantomsection\label{nt:r} and consider chains of $N$ sites $0,\dots,N-1$ with vanishing on-site energies
+and couplings $b_n\in[r,1]$, started at site $0$. Then
+\[
+\liminf_{N\to\infty}\ \sup\frac{\Kbar}{N}\ \ge\ 1-\frac{r^2}2 .
+\]
+\end{theorem}
+
+For couplings which differ by at most a factor $3$ this is already $17/18$ of the chain, and at $r=1$ it gives
+the value $\frac12$ of the uniform chain. The true limit is $1$ for every $r<1$, as \cref{sec:limit} shows; the
+chains below are explicit.
+
+The chain is made of \emph{segments} with an odd number of links, weak at the odd places and equal to $1$ at the even
+places (\cref{fig:pattern}). The sites between segments, together with site $0$, are the \emph{walls}
+$0=\sigma_0<\sigma_1<\dots<\sigma_{L+1}$\phantomsection\label{nt:sigma}; both links at a wall are weak. Let
+$h$\phantomsection\label{nt:h} be large and $d=\lfloor h/4\rfloor$. The first segment has $2h^2+1$ links. Its weak
+links equal $r$ at the first $d$ and at the last $d$ odd places and $z$\phantomsection\label{nt:z} elsewhere, where
+\[
+z^{\,h^2+1-2d}=r^{\,h+1-2d}(1+r^2)^{-1/2}.
+\]
+The other $L$ segments have $2h+1$ links with weak links $r$. After the last wall comes a tail of $2h$ links, weak
+($r$) and strong ($1$) in turn. Note that $1-z=(1+o(1))\,\log(1/r)/(2h)$, so $z\in[r,1)$.
+
+\input{figs/pattern}
+
+\begin{proof}
+\emph{Zero modes.} Let $\varphi_k$\phantomsection\label{nt:phi} be supported on the sites at even distance from
+$\sigma_k$, strictly between the neighbouring walls (or up to the ends of the chain), with $\varphi_k(\sigma_k)=\kappa_k$
+and multiplied at each step of two sites away from the wall by minus the ratio of the weak to the strong link. Choose
+$\kappa_k>0$ so that $\varphi_k$ is a unit vector. Different $\varphi_k$ have disjoint supports, and $H\varphi_k$ is
+supported on the neighbouring walls. So $\langle\varphi_l,H\varphi_k\rangle=0$ unless $|k-l|=1$, and for neighbours it
+is, up to sign, $\kappa_k\kappa_l$ times the product of the weak links of the segment between the two walls. Since
+$r^{2d}/(1-z)\to0$, the middle of the first segment carries a vanishing part of $\varphi_0$ and $\varphi_1$, and
+$\kappa_0^2\to1-r^2$, while $\kappa_k^2\to(1-r^2)/(1+r^2)$ for $k\ge1$. With the choice of $z$, every neighbouring
+element is therefore $(1+o(1))\,t$, where $t=r^{h+1}(1-r^2)/(1+r^2)$\phantomsection\label{nt:t}. For the same reason
+the weight of $\varphi_1$ on the sites left of $\sigma_1-2d$ tends to $0$.
+
+\emph{Exactly $L+2$ small eigenvalues.} Delete the wall sites. What is left falls into blocks, each a chain with an
+even number of sites whose links are in turn $1$ and weak, beginning and ending with $1$. The links equal to $1$
+match the sites in pairs, so they form an operator all of whose eigenvalues have modulus $1$, and the weak links add
+an operator of norm at most $z$. Hence every eigenvalue of a block has modulus at least $g=1-z$. By Cauchy interlacing $H$ has at most $L+2$ eigenvalues in $(-g,g)$. On the span of the $\varphi_k$ one
+has $\|H\varphi\|\le Ct\|\varphi\|$ for a constant $C$, so $H$ has at least $L+2$ eigenvalues of modulus at most $Ct$.
+Since $t/g\to0$, these are all.
+
+\emph{The effective chain.} Let $\Pi$\phantomsection\label{nt:Pi} be the spectral projector on these eigenvalues.
+Then $\|(1-\Pi)\varphi_k\|\le\|H\varphi_k\|/g=O(t/g)$, the Gram matrix of the $\Pi\varphi_k$ is $1+O(t^2/g^2)$, and
+\[
+\langle\Pi\varphi_l,H\,\Pi\varphi_k\rangle=\langle\varphi_l,H\varphi_k\rangle+O(t^2/g).
+\]
+So $H$ on the range of $\Pi$, divided by $t$, tends, after a change of signs, to the chain of $L+2$ sites with all
+couplings $1$. Its eigenvalues are simple. Hence the eigenvectors are $v_j=\sum_ku_j(k)\varphi_k+o(1)$ with
+$u_j(k)=\sqrt{2/(L+3)}\,\sin\frac{\pi j(k+1)}{L+3}$, $j=1,\dots,L+2$.
+
+\emph{Conclusion.} The sites $\ge\sigma_1-2d$ form a set of $O(Lh)=o(N)$ sites at the far end. All eigenvalues of $H$
+are simple, so the long-time probability to be there is at least
+\[
+\sum_{j\le L+2}|v_j(0)|^2\,\big\|v_j\big|_{\ge\sigma_1-2d}\big\|^2
+\ge\kappa_0^2\sum_ju_j(0)^2\big(1-u_j(0)^2\big)+o(1)=\kappa_0^2\Big(1-\frac3{2(L+3)}\Big)+o(1),
+\]
+using $\sum_ju_j(0)^4=3/(2(L+3))$. So these eigenvalues contribute at least
+$(1-r^2)\big(1-\frac3{2(L+3)}\big)+o(1)$ to $\Kbar/N$.
+
+\emph{The other states.} The chain starts with more and more links $r,1,r,1,\dots$, so the spectral measure of site
+$0$ tends to that of the half-line chain with these links: the mass $1-r^2$ at $0$ and the mass $r^2$, spread
+continuously, on $1-r\le|E|\le1+r$. Fix $\varepsilon>0$ and let $I$\phantomsection\label{nt:I} be the set
+$1-r+\varepsilon\le|E|\le1+r-\varepsilon$. Take an eigenvalue in $I$. The chain consists of a bounded number of
+stretches on which the links alternate between $1$ and a fixed $w$, with $w=r$ or $w=z$. On each of them the
+transfer matrix over two sites has Bloch phase $\theta$, $E^2=1+w^2+2w\cos\theta$, with $\theta$ bounded away from
+$0$ and $\pi$, so the size of a pair of neighbouring entries of the eigenvector is comparable all along the stretch, and hence
+all along the chain, with constants which depend on $L$, $r$ and $\varepsilon$. The middle of the first segment, with $w=z$, has all
+but $O(Lh)$ of the $N$ sites; there the sum of two neighbouring squares is a constant plus an oscillation of
+frequency $2\theta$. Hence the mean position of the eigenvector is $N/2+o(N)$. These eigenvalues carry the weight
+$r^2-o_\varepsilon(1)$ at site $0$, where $o_\varepsilon(1)$ vanishes with $\varepsilon$, and contribute
+$\frac12r^2-o_\varepsilon(1)$. Adding the two parts,
+\[
+\liminf\frac{\Kbar}N\ge(1-r^2)\Big(1-\frac3{2(L+3)}\Big)+\frac{r^2}2 .
+\]
+Other large lengths
+$N$ are reached by giving the first segment $2h_1+1$ links with $h_1$ close to $h^2$ and by taking $L$ or $L+1$. Now let
+$L$ grow.
+\end{proof}
+
+\cref{fig:bounded} shows two such chains. Couplings which decrease \emph{slowly} along the chain do much worse. In
+the semiclassical approximation, where the level $E$ lives on the sites with $2b_n>|E|$ with density proportional to
+$(4b_n^2-E^2)^{-1/2}$, a numerical optimisation over decreasing profiles, allowed to take any positive value below
+the first one and not only values in $[r,1]$ relative to it, finds at most $0.549$ of the chain, and
+diagonalising the optimal profile with $N=2000$ gives $0.549$ as well. This is numerical evidence, not a proof. The
+gain in \cref{thm:bounded} comes from the pattern of weak and strong links, which no smooth profile has.
+
+\input{figs/bounded}
+
+\section{Bounded couplings: the fraction tends to one}\label{sec:limit}
+
+\begin{theorem}\label{thm:limit}
+Fix $0<r<1$ and consider chains of $N$ sites with vanishing on-site energies and couplings $b_n\in[r,1]$, started at
+site $0$. Then $\sup\Kbar/N\to1$ as $N\to\infty$.
+\end{theorem}
+
+At $r=1$ the chain is uniform and $\Kbar=(N-1)/2$. So any freedom in the couplings, however small, changes the largest
+fraction which long chains can reach from one half to one.
+
+The idea is to repeat one short piece of chain. The piece, a \emph{resonator}, binds a few states which carry almost
+all the weight of its end site. Copies of it are placed along a line, far apart, separated by walls in which the
+energies of these states are forbidden. Near each of these energies the copies behave like a new, short chain with one
+site per copy, whose couplings are the small amplitudes for tunnelling through the walls (\cref{fig:resonators}). The
+walls are ours to design, and we design them so that every one of these short chains is a multiple of a chain of
+\cref{thm:trees}, on which the particle is almost always near the far end.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\lab in {0/{$H'$},3.6/{$\bar H'\!\circ H'$},7.2/{$\bar H'\!\circ H'$},10.8/{$\bar H'$}}
+  {\draw[fill=black!20,rounded corners=2pt] (\x,0) rectangle +(1.7,0.6); \node at (\x+0.85,0.3) {\small\lab};}
+\foreach \x/\lab in {1.7/1,5.3/2,8.9/3}
+  {\foreach \k in {0,...,8} {\draw (\x+0.1+0.2*\k,0.15) -- (\x+0.2+0.2*\k,0.45);}
+   \draw (\x,0.3) -- (\x+1.9,0.3); \node[below] at (\x+0.95,0.05) {\small wall \lab};}
+\node[font=\small] at (6.25,-0.75) {near the energy $e_j$:};
+\foreach \x in {0.85,4.45,8.05,11.65} {\fill (\x,-1.45) circle (2.5pt);}
+\foreach \x/\lab in {0.85/1,4.45/2,8.05/3}
+  {\draw (\x,-1.45) -- (\x+3.6,-1.45); \node[above] at (\x+1.8,-1.45) {\small $t_{\lab}(e_j)$};}
+\end{tikzpicture}
+\caption{The construction of \cref{thm:limit}, drawn with four copies. Top: resonators (grey) separated by walls;
+$\bar H'$ is $H'$ reversed and $\circ$ the extra site. Bottom: the short chain which describes the states near $e_j$,
+with one site for each resonator.}\label{fig:resonators}
+\end{figure}
+
+The couplings\phantomsection\label{nt:cell} are taken from an interval $[r_1,r_2]$\phantomsection\label{nt:r12}
+inside $(r,1)$; one step below moves a few of them by a vanishing amount. Put
+\[
+B(b,E)=\begin{pmatrix}E/b&-1/b\\ b&0\end{pmatrix}.
+\]
+If $v$ solves $b_nv(n-1)+b_{n+1}v(n+1)=E\,v(n)$ then $B(b_{n+1},E)$ maps $(v(n),b_nv(n-1))$ to
+$(v(n+1),b_{n+1}v(n))$, and its determinant is $1$. A \emph{cell} $Q$ is a finite word of couplings, of even length
+$n_Q$, and $\Phi_Q(E)$ is the product of the matrices of its couplings. The energies with $|\operatorname{tr}\Phi_Q(E)|\le2$
+form the bands $\Sigma(Q)$ of the periodic chain $QQQ\cdots$. Outside them $\lambda_Q(E)$ denotes the eigenvalue of
+$\Phi_Q(E)$ of modulus larger than one. The reversed word has the same bands and the same $|\lambda_Q|$.
+
+\begin{lemma}\label{lem:bands}
+Let the couplings of $Q$ be independent and identically distributed, with a bounded density on $[r_1,r_2]$. Then the
+expected length of $\Sigma(Q)$ tends to
+$0$ as $n_Q\to\infty$.
+\end{lemma}
+
+\begin{proof}
+Let $E\ne0$. The group generated by the matrices $B(b,E)$ contains
+$B(b,E)B(b',E)^{-1}=\operatorname{diag}(b'/b,b/b')$. A finite set of directions invariant under these diagonal matrices
+consists of coordinate axes, and $B(b,E)$ maps the first axis to neither axis. So the group is not contained in a
+compact group and leaves no finite set of directions invariant. By Furstenberg's theorem and its consequences
+\cite{Fur,BL}, the norm of $\Phi_Q$ then tends to infinity and its two singular directions converge in law to
+non-atomic limits, which are asymptotically independent, since one is decided by the first couplings and the other by
+the last. Now $|\operatorname{tr}\Phi_Q|\le2$ forces the large left singular direction of $\Phi_Q$ to be orthogonal to the
+large right one up to $O(\|\Phi_Q\|^{-1})$, so $\mathbb P(|\operatorname{tr}\Phi_Q(E)|\le2)\to0$. Integrate over $E\in[-2,2]$.
+\end{proof}
+
+\begin{lemma}\label{lem:resonator}
+For every $\varepsilon>0$\phantomsection\label{nt:res} there are a word $R$ of couplings, a cell $Q$ and numbers
+$0<e_1<\dots<e_J$ outside $\Sigma(Q)$ such that the half-line chain $H'$ with the couplings $RQQQ\cdots$ has the
+eigenvalues $\pm e_j$, and its spectral measure $\tau$ at site $0$ gives these points a total mass of at least
+$1-\varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Take for $R$ the first $n_R$ couplings of an independent, identically distributed sequence with a bounded density on
+$[r_1,r_2]$, and for $Q$ the next $n_Q$ couplings of the sequence. Three things must be excluded.
+
+\emph{Energies near zero.} A half line with independent couplings has no zero mode, because the logarithm of
+$\prod_kb_{2k-1}/b_{2k}$ is a random walk with mean zero. Hence the expected mass which its spectral measure at site
+$0$ gives to $[-s,s]$ tends to $0$ with $s$. The chain $H'$ agrees with this random half line on the couplings in $R$,
+so their spectral measures have the same moments up to order $2n_R$. Therefore we can choose $s$ and then $n_R$ so that
+$\mathbb E\,\tau([-s,s])<\varepsilon/4$, whatever the cell is.
+
+\emph{The bands.} The coupling $b_1$ enters the restriction of $H'^2$ to the odd sites only through the diagonal entry
+$b_1^2+b_2^2$ at site $1$, so it is a perturbation of rank one with the parameter $\beta=b_1^2$. The spectral measure
+$\tau_1$ of this restriction at site $1$ satisfies $\tau_1(dx)=(x/\beta)\,\tau(E^2\in dx)$, since $H'$ maps the unit
+vector at $0$ to $b_1$ times the unit vector at $1$. Spectral averaging \cite{SW} gives
+$\int\tau_1(\Omega)\,d\beta\le|\Omega|$. Apply this to the set $\Omega$ of squares of band energies and use that $\beta$ has a
+bounded density. The result is $\mathbb E\,\tau(\Sigma(Q)\setminus[-s,s])\le C\,\mathbb E|\Sigma(Q)|/s^2$, which is
+smaller than $\varepsilon/4$ when $n_Q$ is large, by \cref{lem:bands}.
+
+\emph{Choice.} So some $R$ and $Q$ leave a mass of at least $1-\varepsilon/2$ on the eigenvalues outside $\Sigma(Q)$
+and $[-s,s]$. These are countably many and symmetric about $0$; keep enough of them.
+\end{proof}
+
+\emph{The copies.} Let\phantomsection\label{nt:copies} $f_j$ be the unit eigenvector of $H'$ at $e_j$. A
+\emph{middle resonator} consists of one extra site with a reversed copy of $H'$ on its left and a copy of $H'$ on its
+right, joined to both by equal couplings. Its state made of $f_j/\sqrt2$ on the right and $-f_j/\sqrt2$ reflected on the
+left has the energy $e_j$ exactly. It has no other state there, since a solution which decays on one side is a multiple
+of $f_j$ and vanishes at the extra site. The chain uses $F$ resonators: $H'$ at its start, then $F-2$ middle
+resonators, then a reversed $H'$ at its end. The periodic tails of neighbouring resonators are cut and joined into walls.
+
+\emph{The walls.} Wall number\phantomsection\label{nt:wall} $n$, for $n=1,\dots,F-1$, consists of the cell $Q$
+repeated $\ell$ times, then cells $Q_1,\dots,Q_{J+1}$ close to $Q$ repeated $\ell_{n,1},\dots,\ell_{n,J+1}$ times, then a
+word $Z_n$ of bounded length, then the reverse of $Q$ repeated $\ell$ times. We take $\ell_{n,i}=\ell+\nu_{n,i}$ with
+bounded integers $\nu_{n,i}$, and let $\ell\to\infty$.
+
+\emph{Tunnelling.} For almost every word\phantomsection\label{nt:tun} $Z_n$ of length at least three, the matrix
+$\Phi_{Z_n}(e_j)$ does not map the expanding direction of the part of the wall before it into the contracting direction
+of the part after it, for any $j$. Cells close to $Q$ have expanding and contracting directions close to those of $Q$.
+So no large cancellation occurs in the product of the transfer matrices across the wall: its norm is, up to a factor
+which tends to a constant, the product of the norms of its blocks. The Wronskian $t_n(e_j)$ of the decaying states of
+the two resonators which the wall separates is therefore
+\begin{equation}\label{eq:tunnel}
+|t_n(e_j)|=\alpha_n\,\gamma_j(Z_n)\,|\lambda_Q(e_j)|^{-2\ell}\prod_{i=1}^{J+1}|\lambda_{Q_i}(e_j)|^{-\ell_{n,i}}\,
+(1+o(1)).
+\end{equation}
+Here $\gamma_j(Z_n)>0$ collects the constants of the resonator, of the junctions between the blocks and of $Z_n$; it
+does not depend on $\ell$. The factor $\alpha_n$ comes from the $1/\sqrt2$ above: $\alpha_n=\frac12$ between two middle
+resonators, and $\alpha_1=\alpha_{F-1}=2^{-1/2}$.
+
+\begin{lemma}\label{lem:dense}
+There are cells $Q_1,\dots,Q_{J+1}$ of length $n_Q$, as close to $Q$ as we wish, such that the integer combinations of
+the vectors $\big(\log|\lambda_{Q_i}(e_j)|\big)_{j\le J}$, $i=1,\dots,J+1$, are dense in $\mathbb R^J$.
+\end{lemma}
+
+\begin{proof}
+First, the functions $Q'\mapsto\log|\lambda_{Q'}(e_j)|$, $j\le J$, and the constant $1$ are linearly independent on
+every open set of cells near $Q$. Suppose that $\sum_j\upsilon_j\,d\log|\lambda_{Q'}(e_j)|=0$ on an open set. The traces are
+polynomials in the couplings and their inverses, so the identity continues analytically along any path in complex
+couplings which avoids the set where $(\operatorname{tr}\Phi_{Q'}(e_j))^2=4$ for some $j$, and the complement of this set
+is connected. Continue to a cell in which two couplings $b,b'$ alternate, with $|b-b'|>e_J$. On the way $\lambda$ may turn
+into $1/\lambda$, which changes the sign of $\upsilon_j$. At such a cell $\log|\lambda_{Q'}(e_j)|=\frac{n_Q}2\vartheta_j$ with
+$\cosh\vartheta_j=\xi-e_j^2\zeta$, where $\xi=(b^2+b'^2)/2bb'$ and $\zeta=1/2bb'$. The derivative in $\xi$ therefore gives
+$\sum_j\pm\upsilon_j\big((\xi-e_j^2\zeta)^2-1\big)^{-1/2}=0$. The terms are singular at different points, so all $\upsilon_j$
+vanish.
+
+Now let $\Lambda_i$ be the vector of the statement. By the independence, $\Lambda_1,\dots,\Lambda_J$ are linearly
+independent for almost every choice of the cells; write $\Lambda_{J+1}=\sum_{i\le J}\varsigma_i\Lambda_i$. Fix integers
+$\nu_1,\dots,\nu_{J+1}$, not all zero. The determinant of the matrix with the rows $(\Lambda_i,\nu_i)$, $i\le J+1$, is,
+up to sign, $\det(\Lambda_1,\dots,\Lambda_J)\,\big(\nu_{J+1}-\sum_i\varsigma_i\nu_i\big)$, and it is an analytic
+function of the cells. It does not vanish identically: choose $i$ with $\nu_i\ne0$ and fix the other cells so that
+their vectors are independent; as a function of $Q_i$ the determinant is then a combination of the functions
+$\log|\lambda_{Q_i}(e_j)|$ and a non-zero constant. So for almost every choice it is non-zero for all such integers,
+that is, $1,\varsigma_1,\dots,\varsigma_J$ are linearly independent over the rationals. Kronecker's theorem
+\cite[Chapter~XXIII]{HW} gives the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:limit}]
+Let $Y$\phantomsection\label{nt:Y} be a chain of $F$ sites, with vanishing on-site energies and couplings $b^*_n$, such
+that $\Kbar(Y)\ge F-C\sqrt F$; it exists by the proof of \cref{thm:trees}.
+
+\emph{The walls.} Take $R$, $Q$ and the $e_j$ from \cref{lem:resonator}, cells as in \cref{lem:dense} and words $Z_n$. The integer combinations are still dense if the
+integers are multiples of $(J+3)(F-1)$. So we can choose such integers $\nu_{n,i}$, bounded in $\ell$, with
+$\sum_i\nu_{n,i}\log|\lambda_{Q_i}(e_j)|$ within $\varepsilon'$ of
+$\log\big(\gamma_j(Z_n)\alpha_n/b^*_n\big)$ for all $n$ and $j$. Then \eqref{eq:tunnel} says that
+$|t_n(e_j)|=\omega_j\,b^*_n\big(1+O(\varepsilon')+o(1)\big)$, with a scale $\omega_j$ which depends on $\ell$ but not on
+$n$. The signs of the $t_n$ can be removed by changing the signs of basis vectors. The total length of the walls is
+$n_Q(J+3)(F-1)\ell+n_Q\sum_{n,i}\nu_{n,i}+\sum_n|Z_n|$, where the second term is a multiple of $n_Q(J+3)(F-1)$. Hence
+every large $N$ is obtained by choosing the lengths $|Z_n|$, among finitely many possibilities, and then $\ell$.
+
+\emph{Tuning.} Walls of different content shift the energy of a resonator by amounts of the order of
+$|\lambda_Q|^{-2\ell}$, which is much larger than $t_n$, so the shift must be removed exactly. \phantomsection\label{nt:chi}Let
+$H_n$ be resonator $n$ with the walls next to it, continued beyond them periodically. Move the couplings
+$b_1,\dots,b_J$ of the resonator, counted from site $0$ of $H'$ (in a middle resonator, in both copies), by small amounts
+$\Delta b_s$. The derivative of $e_j$ with respect to $b_s$ is a multiple of $f_j(s-1)f_j(s)$, and this is
+$f_j(0)^2$ times an odd polynomial of degree $2s-1$ in $e_j$. So the $J\times J$ matrix of derivatives is invertible,
+and the $\Delta b_s$ can be chosen, tending to $0$ as $\ell\to\infty$, such that $H_n$ has the eigenvalues $e_j$, and
+with them $-e_j$, exactly. Since $J$ is chosen after $R$, it may exceed the length of $R$, and then some of these
+couplings lie in the first copies of $Q$. This changes a bounded number of cells by amounts which tend to $0$, so
+\eqref{eq:tunnel} still holds.
+
+\emph{The short chain.} Now fix one $j$ and write $e=e_j$; the scales $\omega_j$ of different energies differ
+exponentially, so each energy is treated by itself. Let $\chi_n$ be the eigenvector of $H_n$ at $e$, cut off three quarters of the way across the walls on either side of resonator $n$,
+and $\varrho_n=(H-e)\chi_n$. Then $\varrho_n$ lives at the cuts, and since the cells are close to $Q$ the decay over
+three quarters of a wall gives $\|\varrho_n\|^2=o(t_n)$. The matrix $\langle\chi_n,(H-e)\chi_m\rangle$ is symmetric and
+tridiagonal, because the supports of $\chi_n$ and $\chi_{n+2}$ are apart. Its entry next to the diagonal is the
+Wronskian $t_n(e)$, its diagonal entries are $O(\|\varrho_n\|^2)$, and the overlaps of the $\chi_n$ are
+$O(\ell\,t_n)$. Next, $H$ has exactly $F$ eigenvalues in a small fixed window around $e$. It has at least $F$, by
+the vectors $\chi_n$. It has no more, because each $H_n$ has only one eigenvalue there (the choice of $Z_n$ excludes a
+state bound to the junction), so that a partition of the chain into the neighbourhoods of the resonators bounds
+$\|(H-e)v\|$ from below for every unit vector $v$ orthogonal to all $\chi_n$. Let $\Pi$ be the spectral projector on
+these eigenvalues. Then $\Pi\chi_n=\chi_n+O(\|\varrho_n\|)$, and on the range of $\Pi$ the matrix of $H-e$, in an
+orthonormal basis close to the $\chi_n$, is the tridiagonal matrix above up to $o(t_n)$. Hence these eigenvalues are
+$e+\omega_j\big(\operatorname{spec}Y+O(\varepsilon')+o(1)\big)$, and the eigenvectors are $\sum_nu(n)\chi_n+o(1)$ with
+$u$ within $O(\varepsilon')+o(1)$ of the eigenvectors of $Y$. The same holds near $-e$.
+
+\emph{Conclusion.} Write $\Kbar=\sum_E|v_E(0)|^2\sum_nn\,|v_E(n)|^2$ over the eigenvalues $E$ and unit eigenvectors
+$v_E$ of $H$. All terms are non-negative, so we may keep the eigenvalues near $\pm e_j$, $j\le J$. There
+$v_E(0)=u(1)f_j(0)+o(1)$, and resonator number $n$ sits at $(n-1)N/(F-1)+o(N)$. Summing over the $F$ eigenvectors near
+one energy gives $f_j(0)^2\big(\Kbar(Y)-O(\varepsilon')+o(1)\big)N/(F-1)$. Therefore
+\[
+\liminf\frac{\Kbar}{N}\ \ge\ \tau\big(\{\pm e_j:j\le J\}\big)\,\frac{\Kbar(Y)-O(\varepsilon')}{F-1}
+\ \ge\ (1-\varepsilon)\Big(1-\frac C{\sqrt F}\Big)-O(\varepsilon').
+\]
+The choices are made in this order: $\varepsilon$; then $R$, $Q$ and the $e_j$; then $F$ and $Y$; then $\varepsilon'$,
+the cells, the words $Z_n$ and the integers $\nu_{n,i}$; and last $\ell\to\infty$.
+\end{proof}
+
+The proof takes its pieces at random and gives no useful bound on the length of chain which is needed. The chains of
+\cref{thm:bounded} are explicit and reach their fraction much sooner.
+
+\section{Finite spacing ratios and finite times}\label{sec:finite}
+
+The limit $\eta\to0$ is an idealisation. At a finite ratio $\eta$ the chain is an ordinary tight-binding chain with
+couplings \phantomsection\label{nt:bn}$b_n$ and on-site energies $a_n$, which could be built into an array of
+coupled waveguides or resonators: light or an excitation injected at the end site, and its intensity averaged over
+a long run, measures $P_n$. \cref{fig:couplingsc,fig:onsitec,fig:couplingsd,fig:onsited} show the chains for
+$N=12$, and \cref{fig:finitec,fig:finited} their profiles. The couplings fall off geometrically, which is the price
+of the construction: the largest time which matters grows accordingly (\cref{fig:timee,fig:timef,fig:running}).
+\cref{fig:eta} shows how quickly the limit is approached as $\eta$ decreases. These figures were computed in
+decimal arithmetic with several hundred digits, because Lanczos iteration on a geometric spectrum loses all accuracy
+in double precision.
+
+\input{figs/eta}
+\input{figs/couplingsc}
+\input{figs/onsitec}
+\input{figs/finitec}
+\input{figs/couplingsd}
+\input{figs/onsited}
+\input{figs/finited}
+\input{figs/timee}
+\input{figs/timef}
+\input{figs/running}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item Is $\sup\Kbar=N-\tfrac43\sqrt N+\kappa+o(1)$, and what is $\kappa$? The two proofs lose bounded amounts in
+different places: the upper bound replaces $T_m$ by $W(m)$, which no basis attains when the weights are distinct, and the construction rounds $L$.
+\item What is the largest value when consecutive levels must be at least $\Delta$ apart? The construction needs
+spacings which shrink geometrically, and \cref{lem:peel} has no substitute when they do not.
+\item What is the largest value of the average of $K(t)$ over $[0,T]$? \cref{thm:upper} is about $t\to\infty$; at
+finite $T$ the cross terms between levels in \eqref{eq:P} remain and the matrix $U$ alone does not decide.
+\item Is there a physical Hamiltonian with a tunable family of nearly degenerate levels whose plateau approaches
+$N$? The spectra used here are designed, not derived from local interactions.
+\item What happens for operators? The Krylov space of an operator is built from differences of levels, which are not
+free, so the geometric construction is not available as it stands.
+\item How large can $\Kbar$ be for a graph with $V$ vertices? The trees of
+\cref{thm:trees} need numbers of children which grow without bound as $\eta\to0$, so they say nothing about
+this. Is the maximum a fixed fraction of $V$, as the numerics of \cite{Jee} suggest, or does it approach $V$?
+\item How fast does $\sup\Kbar/N$ tend to $1$ in \cref{thm:limit}, and can chains which show it be written down?
+The proof takes its pieces at random and passes to the limit of long products of random matrices, so it gives neither
+a rate nor a useful length. Is $N-\sup\Kbar$ of order $N^{c}$ for some $c<1$?
+\end{enumerate}
+
+\section*{Code and data availability}
+The programs which produce every figure and number are at
+\begin{center}
+\url{https://github.com/yspennstate/largest-long-time-spread-complexity}
+\end{center}
+{\sloppy Math Brain, a shared research memory, is at \url{https://github.com/yspennstate/math-brain-public}, and
+the Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+No external data are used.\par}
+
+\section*{Funding}
+Y. Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by Convex Nexus Capital, by the Israel Science Foundation (grant number 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\large\section*{Declaration of generative AI and AI-assisted technologies}\par\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. An agent running Claude Sonnet
+5.6 (Anthropic), working through Math Brain~\cite{MathBrainRepo,MathBrainPaper} on the Brain
+framework~\cite{BrainFramework} under the author's direction, proposed the statements and wrote the proofs, the
+programs and the text. The paper uses the Lanczos construction and the notion of spread complexity of Balasubramanian,
+Caputa, Magan and Wu \cite{BCMW}. How large the long-time average can be was studied numerically by
+Jeevanesan \cite{Jee}. The bounded-coupling limit uses Furstenberg's theorem on products of random
+matrices \cite{Fur,BL}, the spectral averaging of Simon and Wolff \cite{SW} and Kronecker's theorem
+\cite{HW}. These notions and results are theirs. A second Claude agent read the proofs. They have not had
+independent human review. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{BCMW} V.~Balasubramanian, P.~Caputa, J.~M.~Magan and Q.~Wu, Quantum chaos and the complexity of spread of
+states, \emph{Phys. Rev. D} \textbf{106} (2022), 046007. \href{https://arxiv.org/abs/2202.06957}{arXiv:2202.06957}.
+
+\bibitem{PCASA} D.~E.~Parker, X.~Cao, A.~Avdoshkin, T.~Scaffidi and E.~Altman, A universal operator growth
+hypothesis, \emph{Phys. Rev. X} \textbf{9} (2019), 041017. \href{https://arxiv.org/abs/1812.08657}{arXiv:1812.08657}.
+
+\bibitem{RSSSloc} E.~Rabinovici, A.~S\'anchez-Garrido, R.~Shir and J.~Sonner, Krylov localization and suppression
+of complexity, \emph{JHEP} \textbf{2022}, 211. \href{https://arxiv.org/abs/2112.12128}{arXiv:2112.12128}.
+
+\bibitem{NMMDd} Pratik Nandy, Apollonas S. Matsoukas-Roubeas, Pablo Mart\'inez-Azcona, Anatoly Dymarsky and Adolfo del Campo, Quantum dynamics in Krylov space: methods and applications, \emph{Physics Reports} \textbf{1125} (2025), 1. \href{https://arxiv.org/abs/2405.09628}{arXiv:2405.09628}.
+
+\bibitem{JP} Hyun-Sik Jeong and Juan F. Pedraza, Quantum chaos and spread of states in Krylov subspace: a
+topical review, preprint (2026). \href{https://arxiv.org/abs/2608.26825}{arXiv:2608.26825}.
+
+\bibitem{Jee} Bhilahari Jeevanesan, Krylov spread complexity of quantum-walks, \emph{Physical Review A}
+\textbf{110} (2024), 032206. \href{https://arxiv.org/abs/2401.00526}{arXiv:2401.00526}.
+
+\bibitem{Godsil} Chris Godsil, Average mixing of continuous quantum walks, \emph{Journal of Combinatorial Theory, Series A} \textbf{120} (2013), 1649--1662. \href{https://arxiv.org/abs/1103.2578}{arXiv:1103.2578}.
+
+\bibitem{Fan} Ky Fan, On a theorem of Weyl concerning eigenvalues of linear transformations I,
+\emph{Proceedings of the National Academy of Sciences} \textbf{35} (1949), 652--655.
+\href{https://doi.org/10.1073/pnas.35.11.652}{doi:10.1073/pnas.35.11.652}.
+
+\bibitem{Fur} Harry Furstenberg, Noncommuting random products, \emph{Transactions of the American Mathematical Society}
+\textbf{108} (1963), 377--428.
+
+\bibitem{BL} Philippe Bougerol and Jean Lacroix, \emph{Products of Random Matrices with Applications to Schr\"odinger
+Operators}, Birkh\"auser, 1985.
+
+\bibitem{SW} Barry Simon and Tom Wolff, Singular continuous spectrum under rank one perturbations and localization for
+random Hamiltonians, \emph{Communications on Pure and Applied Mathematics} \textbf{39} (1986), 75--90.
+
+\bibitem{HW} G.~H.~Hardy and E.~M.~Wright, \emph{An Introduction to the Theory of Numbers}, sixth edition, Oxford
+University Press, 2008.
+
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\end{thebibliography}
+
+\appendix
+\section*{Table of notation}
+{\small\renewcommand{\arraystretch}{1.12}\linespread{1.1}\selectfont
+\begin{longtable}{p{0.20\linewidth}p{0.48\linewidth}p{0.15\linewidth}p{0.06\linewidth}}
+symbol & meaning & defined in & page\\ \hline
+\endhead
+$H$, $\psi$ & Hamiltonian and start state & \hyperref[sec:intro]{Section~\ref*{sec:intro}} & \hyperref[nt:H]{\pageref*{nt:H}}\\
+$K_n$, $K(t)$ & Krylov basis and spread complexity & \hyperref[sec:intro]{Section~\ref*{sec:intro}} & \hyperref[nt:K]{\pageref*{nt:K}}\\
+$N$ & number of levels, length of the chain & \hyperref[sec:intro]{Section~\ref*{sec:intro}} & \hyperref[nt:H]{\pageref*{nt:H}}\\
+$\Kbar$ & long-time average of $K(t)$ & \hyperref[sec:intro]{Section~\ref*{sec:intro}} & \hyperref[nt:Kbar]{\pageref*{nt:Kbar}}\\
+$P_n$ & long-time probability of site $n$ & \hyperref[sec:intro]{Section~\ref*{sec:intro}} & \hyperref[nt:Pn]{\pageref*{nt:Pn}}\\
+$E_j$, $w_j$ & levels and weights of the state & \hyperref[sec:setting]{Section~\ref*{sec:setting}} & \hyperref[nt:w]{\pageref*{nt:w}}\\
+$p_n$ & orthonormal polynomials of the weighted levels & \hyperref[sec:setting]{Section~\ref*{sec:setting}} & \hyperref[nt:pn]{\pageref*{nt:pn}}\\
+$U_{nj}$ & squared overlaps of levels and Krylov vectors & \hyperref[sec:setting]{Section~\ref*{sec:setting}} & \hyperref[nt:U]{\pageref*{nt:U}}\\
+$M$ & free integer in the upper bound & \hyperref[sec:upper]{Section~\ref*{sec:upper}} & \hyperref[nt:M]{\pageref*{nt:M}}\\
+$T_m$, $W(m)$ & probability of the last $m$ sites; sum of the $m$ largest weights & \hyperref[sec:upper]{Section~\ref*{sec:upper}} & \hyperref[nt:Wm]{\pageref*{nt:Wm}}\\
+$w_{(j)}$, $A$, $c_j$, $\mu$ & ordered weights and the constants of the minimisation & \hyperref[sec:upper]{Section~\ref*{sec:upper}} & \hyperref[nt:Wm]{\pageref*{nt:Wm}}\\
+$\rho$, $\mu_i$ & weight matrix and the eigenvalues of its compression & \hyperref[sec:upper]{Section~\ref*{sec:upper}} & \hyperref[nt:mu]{\pageref*{nt:mu}}\\
+$\eta$ & ratio of consecutive levels & \hyperref[sec:geometric]{Section~\ref*{sec:geometric}} & \hyperref[nt:eta]{\pageref*{nt:eta}}\\
+$a$, $T$, $D$, $S$ & weight of level $n$, later weight, normalisation, sum of later squares & \hyperref[sec:geometric]{Section~\ref*{sec:geometric}} & \hyperref[nt:a]{\pageref*{nt:a}}\\
+$q_m$, $V_n$ & polynomials and spaces which separate the levels & \hyperref[sec:geometric]{Section~\ref*{sec:geometric}} & \hyperref[nt:qm]{\pageref*{nt:qm}}\\
+$L$, $\delta$, $c$ & number of occupied levels, weight of the others, slope & \hyperref[sec:geometric]{Section~\ref*{sec:geometric}} & \hyperref[nt:L]{\pageref*{nt:L}}\\
+$k_n$ & number of children at depth $n-1$ & \hyperref[sec:trees]{Section~\ref*{sec:trees}} & \hyperref[nt:kn]{\pageref*{nt:kn}}\\
+$m$, $x_k$, $W_k$, $y_k$ & half the length; symmetric levels, their pair weights and squares & \hyperref[sec:trees]{Section~\ref*{sec:trees}} & \hyperref[nt:m]{\pageref*{nt:m}}\\
+$r_n$, $s_n$, $P'_n$ & polynomials in $x^2$ and the profile of the squared levels & \hyperref[sec:trees]{Section~\ref*{sec:trees}} & \hyperref[nt:rs]{\pageref*{nt:rs}}\\
+$r$ & lower bound on the couplings & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:r]{\pageref*{nt:r}}\\
+$\sigma_k$ & positions of the walls & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:sigma]{\pageref*{nt:sigma}}\\
+$h$, $d$ & half length of a short segment; length of the strongly dimerised ends & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:h]{\pageref*{nt:h}}\\
+$z$ & weak coupling of the long segment & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:z]{\pageref*{nt:z}}\\
+$\varphi_k$, $\kappa_k$ & zero mode of wall $k$ and its value there & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:phi]{\pageref*{nt:phi}}\\
+$t$, $g$ & effective coupling; gap & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:t]{\pageref*{nt:t}}\\
+$\Pi$, $v_j$, $u_j$ & spectral projector, eigenvectors, eigenvectors of the effective chain & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:Pi]{\pageref*{nt:Pi}}\\
+$I$, $\varepsilon$, $\theta$ & set of energies inside the bands, its margin, Bloch phase & \hyperref[sec:bounded]{Section~\ref*{sec:bounded}} & \hyperref[nt:I]{\pageref*{nt:I}}\\
+$a_n$, $b_n$ & on-site energies and couplings of the chain & \hyperref[sec:finite]{Section~\ref*{sec:finite}} & \hyperref[nt:bn]{\pageref*{nt:bn}}\\
+$r_1$, $r_2$ & ends of the interval from which couplings are taken & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:r12]{\pageref*{nt:r12}}\\
+$B(b,E)$ & transfer matrix of one coupling & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:cell]{\pageref*{nt:cell}}\\
+$Q$, $n_Q$, $\Phi_Q$ & cell, its length and its transfer matrix & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:cell]{\pageref*{nt:cell}}\\
+$\Sigma(Q)$, $\lambda_Q$ & bands of a periodic cell; multiplier outside them & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:cell]{\pageref*{nt:cell}}\\
+$R$, $n_R$, $H'$ & random word, its length, the half-line chain of a resonator & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:res]{\pageref*{nt:res}}\\
+$\tau$, $e_j$, $J$ & spectral measure of $H'$ at $0$, its energies and their number & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:res]{\pageref*{nt:res}}\\
+$f_j$, $F$ & eigenvector of $H'$ at $e_j$; number of resonators & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:copies]{\pageref*{nt:copies}}\\
+$Z_n$, $Q_i$, $\ell$, $\ell_{n,i}$, $\nu_{n,i}$ & junction word, further cells and numbers of repetitions & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:wall]{\pageref*{nt:wall}}\\
+$t_n(e_j)$, $\alpha_n$, $\gamma_j$ & tunnelling amplitude and its factors & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:tun]{\pageref*{nt:tun}}\\
+$Y$, $b^*_n$ & short chain which is copied, and its couplings & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:Y]{\pageref*{nt:Y}}\\
+$\omega_j$ & scale of the short chain at $e_j$ & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:Y]{\pageref*{nt:Y}}\\
+$H_n$, $\chi_n$, $\varrho_n$ & one resonator with its walls, its cut state and the remainder & \hyperref[sec:limit]{Section~\ref*{sec:limit}} & \hyperref[nt:chi]{\pageref*{nt:chi}}\\
+\end{longtable}}
+
+\end{document}

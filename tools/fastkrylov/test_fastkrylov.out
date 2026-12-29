@@ -1,0 +1,9 @@
+agreement at N = 300: largest difference from the order N^3 method
+  unitary ensemble, equal weights  a 7.5e-15  b 2.6e-15  K 4.8e-13
+  unitary ensemble, random state   a 6.5e-15  b 2.8e-15  K 1.4e-13
+  independent levels               a 6.0e-14  b 3.9e-14  K 8.0e-13
+  equally spaced                   a 6.0e-15  b 4.3e-15  K 1.4e-13
+large sieve bound against the Krylov basis (equally spaced, N = 200)
+  T =      100  average   72.01  bound   23.74
+  T =     1000  average   96.24  bound   75.69
+  T =   100000  average   99.52  bound   99.19

@@ -1,0 +1,10 @@
+Lanczos in high precision against the eta -> 0 formula
+N=8   Lanczos 4.47825878  formula 4.47825878  upper bound 4.875000
+N=12  Lanczos 7.64553595  formula 7.64553595  upper bound 8.071429
+N=20  Lanczos 14.29699875  formula 14.29699875  upper bound 14.750000
+deficit (N-1-Kbar)/sqrt(N) from the formula, and the upper bound's
+N=100      construction 1.2082   bound 1.1558
+N=1000     construction 1.2939   bound 1.2759
+N=10000    construction 1.3209   bound 1.3151
+N=100000   construction 1.3294   bound 1.3275
+N=1000000  construction 1.3321   bound 1.3315
